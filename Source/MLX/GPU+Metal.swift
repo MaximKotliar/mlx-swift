@@ -207,6 +207,33 @@ public enum GPU {
         public let memorySize: Int
     }
 
+    /// Get or set the maximum command buffer count for Metal command queues.
+    ///
+    /// This value limits how many command buffers can be pending in a Metal
+    /// command queue, preventing MLX from monopolizing the GPU and leaving
+    /// headroom for other GPU tasks (e.g., UI rendering).
+    ///
+    /// By default, this is `nil` (uses Metal's default behavior). Set to a
+    /// specific value to limit command buffer queue depth. Set to `nil` to
+    /// restore default behavior.
+    ///
+    /// This is an opt-in feature that only affects command queues created
+    /// after the value is set. Existing queues are not affected.
+    public static var maxCommandBufferCount: Int? {
+        get {
+            var result: Int32 = 0
+            mlx_metal_max_command_buffer_count(&result)
+            return result >= 0 ? Int(result) : nil
+        }
+        set {
+            if let value = newValue {
+                mlx_metal_set_max_command_buffer_count(Int32(value))
+            } else {
+                mlx_metal_set_max_command_buffer_count(-1)
+            }
+        }
+    }
+
     /// Get information about the GPU device and system settings
     public static func deviceInfo() -> DeviceInfo {
         var mib = [CTL_HW, HW_MEMSIZE]
