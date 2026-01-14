@@ -200,6 +200,46 @@ public enum GPU {
         mlx_reset_peak_memory()
     }
 
+    /// Get the maximum number of operations per buffer.
+    ///
+    /// This controls when command buffers are committed. When the number of operations
+    /// in a buffer exceeds this value, the buffer is automatically committed.
+    public static var maxOperationsPerBuffer: Int {
+        var value: Int32 = 0
+        mlx_metal_get_max_ops_per_buffer(&value)
+        return Int(value)
+    }
+
+    /// Get the maximum megabytes per buffer.
+    ///
+    /// This controls when command buffers are committed. When the total size of buffers
+    /// in a command buffer exceeds this value (in MB), the buffer is automatically committed.
+    public static var maxMBPerBuffer: Int {
+        var value: Int32 = 0
+        mlx_metal_get_max_mb_per_buffer(&value)
+        return Int(value)
+    }
+
+    /// Set the maximum number of operations per buffer.
+    ///
+    /// This controls when command buffers are committed. When the number of operations
+    /// in a buffer exceeds this value, the buffer is automatically committed.
+    ///
+    /// - Parameter value: Maximum number of operations per buffer
+    public static func set(maxOperationsPerBuffer: Int) {
+        mlx_metal_set_max_ops_per_buffer(Int32(maxOperationsPerBuffer))
+    }
+
+    /// Set the maximum megabytes per buffer.
+    ///
+    /// This controls when command buffers are committed. When the total size of buffers
+    /// in a command buffer exceeds this value (in MB), the buffer is automatically committed.
+    ///
+    /// - Parameter value: Maximum megabytes per buffer
+    public static func set(maxMBPerBuffer: Int) {
+        mlx_metal_set_max_mb_per_buffer(Int32(maxMBPerBuffer))
+    }
+
     public struct DeviceInfo: Sendable {
         public let architecture: String
         public let maxBufferSize: Int
